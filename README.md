@@ -18,6 +18,12 @@ flux with cross-section splines and the detector geometry, placing
 interaction vertices consistently with the material the simulation tracks
 through, with built-in protons-on-target accounting.
 
+## Documentation
+
+- The [GENIE neutrino generation page](https://shipsoft.github.io/Documentation/simulation/genie/) of the SHiP
+  software documentation covers installing and running the plugin.
+- An [automatic class reference](https://shipsoft.github.io/aegir-genie/) is built using Doxygen from comments in the C++ code.
+
 ## Licensing — why this is a separate repository
 
 GENIE is distributed under the GNU GPL, so anything that links it becomes a
