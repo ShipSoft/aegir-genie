@@ -89,7 +89,7 @@ def fill_from_rootracker(path, hists, geo):
         n = int(leaf["StdHepN"].GetValue(0))
         pdg = [int(leaf["StdHepPdg"].GetValue(k)) for k in range(n)]
         status = [int(leaf["StdHepStatus"].GetValue(k)) for k in range(n)]
-        p4 = lambda k: [leaf["StdHepP4"].GetValue(4 * k + j) for j in range(4)]  # noqa: E731
+        p4 = lambda k: [leaf["StdHepP4"].GetValue(4 * k + j) for j in range(4)]
 
         # Incoming neutrino: first initial-state entry with a neutrino PDG.
         nu = next((k for k in range(n) if status[k] == 0 and pdg[k] in NEUTRINOS), None)
