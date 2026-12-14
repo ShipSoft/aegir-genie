@@ -25,6 +25,8 @@ find_package(SHiPDataModel 0.6 REQUIRED)
 find_package(SHiPGeometryService 0.6...<0.7 CONFIG REQUIRED)
 
 find_package(phlex 0.4.1 REQUIRED)
+# phlex does not call find_dependency(spdlog); genie_source logs with it.
+find_package(spdlog REQUIRED)
 # aegir::source_helper: the shared generator-source helper
 # (aegir/mc_particle_source.hpp), declared in SHiP::aegir since 0.5.
 find_package(aegir CONFIG REQUIRED)
@@ -221,7 +223,7 @@ target_link_libraries(
 add_library(genie_source MODULE src/genie_source.cpp)
 target_link_libraries(
     genie_source
-    PRIVATE phlex::module aegir::source_helper aegir_genie_core
+    PRIVATE phlex::module aegir::source_helper aegir_genie_core spdlog::spdlog
 )
 
 # Standalone generator app: same driver assembly as the plugin, native GHEP
