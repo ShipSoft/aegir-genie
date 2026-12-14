@@ -13,6 +13,11 @@ export AEGIR_GENIE_ROOT="$PIXI_PROJECT_ROOT"
 export PHLEX_PLUGIN_PATH="$PIXI_PROJECT_ROOT/build:${CONDA_PREFIX}/lib${PHLEX_PLUGIN_PATH:+:$PHLEX_PLUGIN_PATH}"
 export LD_LIBRARY_PATH="$PIXI_PROJECT_ROOT/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
+# The workflows import aegir's workflow library (lib.libsonnet). phlex takes
+# no import path, so they are rendered with the jsonnet CLI, which reads it
+# from JSONNET_PATH.
+export JSONNET_PATH="${CONDA_PREFIX}/share/aegir/workflows${JSONNET_PATH:+:$JSONNET_PATH}"
+
 # GENIE lives in the default environment (its C++23-ROOT build coexists with
 # phlex, see pixi.toml); the genie conda package's own activation script
 # normally exports GENIE=$CONDA_PREFIX/share/genie already. Keep a fallback
