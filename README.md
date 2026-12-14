@@ -81,7 +81,7 @@ Configuration keys (see `workflows/genie_st.jsonnet` for a full example):
 | `flux_format` | `ship` | `ship` (schema-v1 ntuple, see below) or `gsimple` (GENIE GSimple flux, the gevgen_fnal input format) |
 | `geometry_file` | *required* | detector geometry: GeoModel SQLite db, the same file aegir's `geometry_geomodel_provider` loads (bare filenames resolve via `$SHIPGEOMETRY_ROOT/share/geometry`) |
 | `top_volume` | *(unset)* | optional: restrict GENIE to this logical volume; unset scans the entire world |
-| `seed` | `20260706` | base seed; each event reseeds GENIE via Philox for reproducibility |
+| `seed` | *(random)* | base seed; each event reseeds GENIE via Philox for reproducibility. Without it, a random seed is drawn and logged at start-up, as in aegir |
 | `max_path_lengths_file` | *(unset)* | optional XML cache for the max-path-lengths flux scan: loaded if it exists, otherwise computed and saved. The scan uses the flux, so the cache depends on **geometry and flux** — regenerate it when either changes. **A stale cache is loaded silently and skews the probability normalisation** — caches made for the old GDML/TGeo geometry are invalid |
 
 The geometry is analyzed directly on the GeoModel-built Geant4 geometry
