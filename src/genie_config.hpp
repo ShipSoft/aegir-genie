@@ -61,7 +61,9 @@ struct GenieSourceConfig {
   // Optional: restrict GENIE to the named logical volume ('cave' in
   // production); empty scans the entire world.
   std::string top_volume;
-  long seed = 20260706;  // base seed; each event derives its own via Philox
+  // Base seed; each event derives its own via Philox. genie_source draws a
+  // random one when the configuration has none.
+  long seed = 20260706;
   // Optional cache for the (expensive) max-path-lengths geometry scan: if the
   // file exists it is loaded, otherwise it is computed and saved there.
   std::string max_path_lengths_file;
