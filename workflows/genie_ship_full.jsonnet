@@ -43,7 +43,12 @@ local geometry = std.extVar('geometry');
     geometry: {
       cpp: 'geometry_geomodel_provider',
       db_file: geometry,  // the same db genie analyzes
-      sensitive_volumes: ['sbt_sensors', 'TimDetBar'],
+      // Logical-volume names in ShipSoft/geometry. aegir knows no detector
+      // id for these patterns, so each entry names its detector.
+      sensitive_volumes: [
+        { pattern: '/SHiP/decay_volume/sbt/sensors', detector: 'SurroundTagger' },
+        { pattern: '/SHiP/timing_detector/bar', detector: 'TimingDetector' },
+      ],
     },
   },
   modules: {
