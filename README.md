@@ -191,11 +191,15 @@ ROOT's EGPythia6 — are linked explicitly (see `CMakeLists.txt`).
 ## Running
 
 ```sh
-pixi run phlex -c workflows/genie_st.jsonnet
+pixi run jsonnet workflows/genie_st.jsonnet -o genie_st.json
+pixi run phlex -c genie_st.json
 ```
 
-`activate.sh` puts this repo's `build/` directory on `PHLEX_PLUGIN_PATH` and
-exports `GENIE` (the runtime configuration area). The geometry, Geant4 and
+The workflows import aegir's workflow library (`lib.libsonnet`) for
+everything but the genie block. phlex takes no import path, so render them
+with the jsonnet CLI first. `activate.sh` puts aegir's installed workflow
+directory on `JSONNET_PATH`, puts this repo's `build/` directory on
+`PHLEX_PLUGIN_PATH` and exports `GENIE` (the runtime configuration area). The geometry, Geant4 and
 output plugins in the example workflow come from aegir: point
 `PHLEX_PLUGIN_PATH` at an aegir build/install as well, or install the aegir
 conda package into this environment.
