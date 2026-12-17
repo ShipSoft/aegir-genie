@@ -131,6 +131,11 @@ RNTuple output — on the full SHiP geometry: 200 events in 80 s wall
 produced 2.63M simulated secondaries and 20 254 hits in the SBT and
 timing-detector sensitive volumes.
 
+`workflows/genie_ship_full.jsonnet` has changed since: it now takes aegir's
+default physics list (`FTFP_BERT_HP_EMZ` since aegir 0.6) and the volume
+names of the current geometry. To repeat this run, merge
+`physics_list: 'FTFP_BERT'` into its geant4 block.
+
 Consistency: the plugin's 200 `mc_particles` collections are
 **content-identical (200/200)** to the first 200 events of the
 standalone `gevgen_ship` sample generated with the same configuration

@@ -22,12 +22,15 @@
 // genie::RandomGen from a Philox-derived per-event seed (see
 // reseed_event).
 
+#include <spdlog/spdlog.h>
+
 #include <SHiP/MCParticle.hpp>
 #include <aegir/mc_particle_source.hpp>
 #include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -170,7 +173,23 @@ PHLEX_REGISTER_PROVIDERS(s, config) {
   cfg.flux_format = config.get<std::string>("flux_format", std::string{"ship"});
   cfg.geometry_file = config.get<std::string>("geometry_file");
   cfg.top_volume = config.get<std::string>("top_volume", std::string{});
-  cfg.seed = config.get<long>("seed", 20260706L);
+  // As in aegir's sources and geant4_module: without a configured seed, draw
+  // one so independent jobs are independent, and log it so the run can be
+  // repeated. GENIE ignores non-positive seeds, so 0 is never drawn.
+  if (auto const seed = config.get_if_present<long>("seed")) {
+    cfg.seed = *seed;
+  } else {
+    std::random_device device;
+    std::uint32_t drawn = 0;
+    while (drawn == 0) {
+      drawn = device();
+    }
+    cfg.seed = drawn;
+    spdlog::info(
+        "genie_source: no seed configured — drew random seed {}; set 'seed: "
+        "{}' to reproduce this run",
+        drawn, drawn);
+  }
   cfg.max_path_lengths_file =
       config.get<std::string>("max_path_lengths_file", std::string{});
 

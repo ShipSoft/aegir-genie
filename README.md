@@ -81,7 +81,7 @@ Configuration keys (see `workflows/genie_st.jsonnet` for a full example):
 | `flux_format` | `ship` | `ship` (schema-v1 ntuple, see below) or `gsimple` (GENIE GSimple flux, the gevgen_fnal input format) |
 | `geometry_file` | *required* | detector geometry: GeoModel SQLite db, the same file aegir's `geometry_geomodel_provider` loads (bare filenames resolve via `$SHIPGEOMETRY_ROOT/share/geometry`) |
 | `top_volume` | *(unset)* | optional: restrict GENIE to this logical volume; unset scans the entire world |
-| `seed` | `20260706` | base seed; each event reseeds GENIE via Philox for reproducibility |
+| `seed` | *(random)* | base seed; each event reseeds GENIE via Philox for reproducibility. Without it, a random seed is drawn and logged at start-up, as in aegir |
 | `max_path_lengths_file` | *(unset)* | optional XML cache for the max-path-lengths flux scan: loaded if it exists, otherwise computed and saved. The scan uses the flux, so the cache depends on **geometry and flux** — regenerate it when either changes. **A stale cache is loaded silently and skews the probability normalisation** — caches made for the old GDML/TGeo geometry are invalid |
 
 The geometry is analyzed directly on the GeoModel-built Geant4 geometry
@@ -191,11 +191,15 @@ ROOT's EGPythia6 — are linked explicitly (see `CMakeLists.txt`).
 ## Running
 
 ```sh
-pixi run phlex -c workflows/genie_st.jsonnet
+pixi run jsonnet workflows/genie_st.jsonnet -o genie_st.json
+pixi run phlex -c genie_st.json
 ```
 
-`activate.sh` puts this repo's `build/` directory on `PHLEX_PLUGIN_PATH` and
-exports `GENIE` (the runtime configuration area). The geometry, Geant4 and
+The workflows import aegir's workflow library (`lib.libsonnet`) for
+everything but the genie block. phlex takes no import path, so render them
+with the jsonnet CLI first. `activate.sh` puts aegir's installed workflow
+directory on `JSONNET_PATH`, puts this repo's `build/` directory on
+`PHLEX_PLUGIN_PATH` and exports `GENIE` (the runtime configuration area). The geometry, Geant4 and
 output plugins in the example workflow come from aegir: point
 `PHLEX_PLUGIN_PATH` at an aegir build/install as well, or install the aegir
 conda package into this environment.
