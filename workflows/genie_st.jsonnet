@@ -31,6 +31,14 @@
       event: { total: 10 },
     },
   },
+  resources: {
+    field: { cpp: 'field_null_provider' },
+    geometry: {
+      cpp: 'geometry_geomodel_provider',
+      db_file: 'ship_geometry.db',  // the same db genie analyzes
+      sensitive_volumes: [],
+    },
+  },
   sources: {
     genie: {
       cpp: 'genie_source',
@@ -52,13 +60,6 @@
       // (the cache-building run itself samples a different subsequence —
       // use cache-loading runs for comparisons).
       max_path_lengths_file: 'maxpl-ship.xml',
-    },
-    // aegir plugins from here on.
-    field: { cpp: 'field_null_provider' },
-    geometry: {
-      cpp: 'geometry_geomodel_provider',
-      db_file: 'ship_geometry.db',  // the same db genie analyzes
-      sensitive_volumes: [],
     },
   },
   modules: {

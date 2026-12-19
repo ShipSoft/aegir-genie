@@ -20,6 +20,14 @@ local geometry = std.extVar('geometry');
 {
   stage: 'simulation',
   driver: { cpp: 'generate_layers', layers: { event: { total: 200 } } },
+  resources: {
+    field: { cpp: 'field_null_provider' },
+    geometry: {
+      cpp: 'geometry_geomodel_provider',
+      db_file: geometry,  // the same db genie analyzes
+      sensitive_volumes: ['sbt_sensors', 'TimDetBar'],
+    },
+  },
   sources: {
     genie: {
       cpp: 'genie_source',
@@ -38,12 +46,6 @@ local geometry = std.extVar('geometry');
       // run itself samples a different subsequence — use cache-loading runs
       // for comparisons).
       max_path_lengths_file: S + '/maxpl_ship.xml',
-    },
-    field: { cpp: 'field_null_provider' },
-    geometry: {
-      cpp: 'geometry_geomodel_provider',
-      db_file: geometry,  // the same db genie analyzes
-      sensitive_volumes: ['sbt_sensors', 'TimDetBar'],
     },
   },
   modules: {
