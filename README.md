@@ -210,9 +210,11 @@ up the Geant4 *data* files: full workflows with `geant4_module` fail here
 with unset Geant4 data variables (`G4ENSDFSTATEDATA` etc.). Full chains
 would run from an aegir environment with this repo's `build/` appended to
 `PHLEX_PLUGIN_PATH` (and `GENIE` pointing at this environment's
-`share/genie`). Generator-only workflows (genie source +
-`sim_output_module` in `mc_only` mode) run here directly, though
-they currently segfault on exit after writing their output (#27).
+`share/genie`). `activate.sh` doesn't run there, so give jsonnet the path to
+aegir's workflow library with `-J "$CONDA_PREFIX/share/aegir/workflows"`, or
+with the `workflows` directory of an aegir checkout. Generator-only
+workflows (genie source + `sim_output_module` in `mc_only` mode) run here
+directly, though they currently segfault on exit after writing their output (#27).
 
 `genie_source` and aegir's `geant4_module` run in the same process. Geant4 MT
 permits only one geometry-creating thread per process (upstream Geant4 bug
