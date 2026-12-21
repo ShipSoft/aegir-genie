@@ -7,10 +7,11 @@
 // the chain validated in docs/validation.md.
 //
 // Only the genie block is this repo's; the rest comes from aegir's workflow
-// library (share/aegir/workflows/lib.libsonnet), which activate.sh puts on
-// JSONNET_PATH. phlex cannot be given an import path, so render with the
-// jsonnet CLI first, with the input locations as external variables, e.g.
-//   jsonnet -V inputs=/path/to/inputs -V geometry=ship_geometry.db \
+// library (share/aegir/workflows/lib.libsonnet). phlex cannot be given an
+// import path, so render with the jsonnet CLI first, with the input locations
+// as external variables, e.g.
+//   jsonnet -J "$CONDA_PREFIX/share/aegir/workflows" \
+//       -V inputs=/path/to/inputs -V geometry=ship_geometry.db \
 //       workflows/genie_ship_full.jsonnet > genie_ship_full.json
 //   phlex -c genie_ship_full.json
 // where `inputs` holds the (locally staged! never xrootd) shuffled gsimple
