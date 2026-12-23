@@ -14,7 +14,7 @@ requires-pixi = ">=0.68"
 
 [dependencies]
 # SHiP/HEP packages (prefix.dev/ship-experiment/stable + conda-forge).
-# shipdatamodel and shipgeometryservice are in [feature.released] below.
+# shipdatamodel and geometry-service-g4 are in [feature.released] below.
 phlex = ">=0.4.1"
 # aegir/mc_particle_source.hpp, installed by aegir since 0.4 and declared in
 # SHiP::aegir since 0.5. >=0.6: provide_mc_particles.
@@ -79,13 +79,12 @@ clang-tools = ">=20"
 [feature.released.dependencies]
 # >=0.6: snake_case field names (pdg_code, mother_id).
 shipdatamodel = ">=0.6"
-# Geometry service (GeoModel-backed). >=0.6: geant4WorldLogical() returns a
-# reference. SHiP::geometry_thread() and
-# SHiP::GeometryService::sharedFromFile are shared with aegir's
-# geant4_module. Keep in lockstep with aegir's pin: both plugins load into
-# one process and have to share one copy of the library, and with it one
-# geometry thread.
-shipgeometryservice = ">=0.6,<0.7"
+# Geometry service, Geant4 component (brings geometry-service-core).
+# SHiP::geometry_thread(), sharedFromFile and Geant4Geometry::of are shared
+# with aegir's geant4_module. Keep in lockstep with aegir's pin: both plugins
+# load into one process and have to share one copy of the library, and with
+# it one geometry thread.
+geometry-service-g4 = ">=0.7,<0.8"
 
 # Developing against unreleased sibling checkouts (same pattern as aegir):
 # uncomment this block and the `dev` line in [environments] locally, trim the
