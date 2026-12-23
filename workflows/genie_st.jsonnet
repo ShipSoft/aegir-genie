@@ -5,13 +5,15 @@
 // genie_st.jsonnet — GENIE neutrino interactions, single-threaded chain.
 //
 // Illustrative workflow: the genie source block below is what this repo
-// provides; the geometry / geant4 / output blocks are aegir plugins (the
-// config blocks are inlined here so this file stands alone — with aegir's
-// workflow library on hand, compose lib.driver / lib.geant4 / lib.full_output
-// with the genie block instead). phlex discovers all plugins via
-// PHLEX_PLUGIN_PATH, so aegir's build/install directory must be on it
-// alongside this repo's build directory (activate.sh takes care of the
-// latter).
+// provides; the geometry / geant4 / output blocks are aegir plugins, taken
+// from aegir's workflow library (share/aegir/workflows/lib.libsonnet), which
+// activate.sh puts on JSONNET_PATH. phlex cannot be given an import path, so
+// render with the jsonnet CLI first:
+//   jsonnet workflows/genie_st.jsonnet > genie_st.json
+//   phlex -c genie_st.json
+// phlex discovers all plugins via PHLEX_PLUGIN_PATH, so aegir's
+// build/install directory must be on it alongside this repo's build
+// directory (activate.sh takes care of the latter).
 //
 // Runtime inputs that must exist:
 //   - cross-section splines for the SHiP target nuclei: the genie-splines-ship
@@ -23,14 +25,10 @@
 //     real productions),
 //   - the GeoModel geometry db (the same file the geant4 geomodel provider
 //     loads; bare filenames resolve via $SHIPGEOMETRY_ROOT/share/geometry).
+local lib = import 'lib.libsonnet';
 {
-  stage: 'simulation',
-  driver: {
-    cpp: 'generate_layers',
-    layers: {
-      event: { total: 10 },
-    },
-  },
+  stage: lib.stage,
+  driver: lib.driver(10),
   sources: {
     genie: {
       cpp: 'genie_source',
@@ -54,24 +52,14 @@
       max_path_lengths_file: 'maxpl-ship.xml',
     },
     // aegir plugins from here on.
-    field: { cpp: 'field_null_provider' },
-    geometry: {
-      cpp: 'geometry_geomodel_provider',
+    field: lib.null_field,
+    geometry: lib.geomodel_geometry {
       db_file: 'ship_geometry.db',  // the same db genie analyzes
       sensitive_volumes: [],
     },
   },
   modules: {
-    geant4: {
-      cpp: 'geant4_module',
-      physics_list: 'FTFP_BERT',
-      verbosity: 0,
-    },
-    output: {
-      cpp: 'sim_output_module',
-      mode: 'full',
-      rntuple_file: 'genie_st_output.root',
-      histo_file: 'genie_st_validation.root',
-    },
+    geant4: lib.geant4,
+    output: lib.full_output('genie_st_output.root', 'genie_st_validation.root'),
   },
 }

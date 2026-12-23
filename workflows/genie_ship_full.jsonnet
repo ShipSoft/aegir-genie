@@ -4,22 +4,28 @@
 
 // Full end-to-end chain on the production SHiP geometry: embedded GENIE
 // (gsimple flux, production splines) -> Geant4 -> RNTuple output. This is
-// the configuration validated in docs/validation.md.
+// the chain validated in docs/validation.md.
 //
-// Render with the input locations as external variables, e.g.
-//   jsonnet -V inputs=/path/to/inputs -V geometry=ship_geometry.db \
-//       workflows/genie_ship_full.jsonnet
+// Only the genie block is this repo's; the rest comes from aegir's workflow
+// library (share/aegir/workflows/lib.libsonnet). phlex cannot be given an
+// import path, so render with the jsonnet CLI first, with the input locations
+// as external variables, e.g.
+//   jsonnet -J "$CONDA_PREFIX/share/aegir/workflows" \
+//       -V inputs=/path/to/inputs -V geometry=ship_geometry.db \
+//       workflows/genie_ship_full.jsonnet > genie_ship_full.json
+//   phlex -c genie_ship_full.json
 // where `inputs` holds the (locally staged! never xrootd) shuffled gsimple
 // flux, the spline XML, and the max-path-lengths cache, and `geometry` is a
 // GeoModel db path (bare filenames resolve via
 // $SHIPGEOMETRY_ROOT/share/geometry). Run from an aegir environment (Geant4
 // data) with this repo's build/ on PHLEX_PLUGIN_PATH and GENIE pointing at
 // this repo's env share/genie — see README.md.
+local lib = import 'lib.libsonnet';
 local S = std.extVar('inputs');
 local geometry = std.extVar('geometry');
 {
-  stage: 'simulation',
-  driver: { cpp: 'generate_layers', layers: { event: { total: 200 } } },
+  stage: lib.stage,
+  driver: lib.driver(200),
   sources: {
     genie: {
       cpp: 'genie_source',
@@ -39,9 +45,8 @@ local geometry = std.extVar('geometry');
       // for comparisons).
       max_path_lengths_file: S + '/maxpl_ship.xml',
     },
-    field: { cpp: 'field_null_provider' },
-    geometry: {
-      cpp: 'geometry_geomodel_provider',
+    field: lib.null_field,
+    geometry: lib.geomodel_geometry {
       db_file: geometry,  // the same db genie analyzes
       // Logical-volume names in ShipSoft/geometry. aegir knows no detector
       // id for these patterns, so each entry names its detector.
@@ -52,12 +57,7 @@ local geometry = std.extVar('geometry');
     },
   },
   modules: {
-    geant4: { cpp: 'geant4_module', physics_list: 'FTFP_BERT', concurrency: 1, verbosity: 0 },
-    output: {
-      cpp: 'sim_output_module',
-      mode: 'full',
-      rntuple_file: 'genie_ship_full_output.root',
-      histo_file: 'genie_ship_full_validation.root',
-    },
+    geant4: lib.geant4 { concurrency: 1 },
+    output: lib.full_output('genie_ship_full_output.root', 'genie_ship_full_validation.root'),
   },
 }
