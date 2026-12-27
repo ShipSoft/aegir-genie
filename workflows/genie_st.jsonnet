@@ -29,6 +29,15 @@ local lib = import 'lib.libsonnet';
 {
   stage: lib.stage,
   driver: lib.driver(10),
+  // aegir's field and geometry, which phlex builds once, before any module
+  // loads (resources since aegir 0.7).
+  resources: {
+    field: lib.null_field,
+    geometry: lib.geomodel_geometry {
+      db_file: 'ship_geometry.db',  // the same db genie analyzes
+      sensitive_volumes: [],
+    },
+  },
   sources: {
     genie: {
       cpp: 'genie_source',
@@ -50,12 +59,6 @@ local lib = import 'lib.libsonnet';
       // (the cache-building run itself samples a different subsequence —
       // use cache-loading runs for comparisons).
       max_path_lengths_file: 'maxpl-ship.xml',
-    },
-    // aegir plugins from here on.
-    field: lib.null_field,
-    geometry: lib.geomodel_geometry {
-      db_file: 'ship_geometry.db',  // the same db genie analyzes
-      sensitive_volumes: [],
     },
   },
   modules: {
