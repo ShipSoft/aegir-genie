@@ -40,6 +40,10 @@ libjsonnet = "*"
 # The geometry analyzer navigates the converted Geant4 geometry, so Geant4
 # is a direct dependency.
 geant4 = ">=11.3"
+# Geant4 needs hdf5. Keep its serial build: the MPI build pulls in openmpi
+# and libfabric, whose libraries need a newer glibc than the 2.17 sysroot the
+# build links against (undefined reference to getrandom@GLIBC_2.25).
+hdf5 = { version = "*", build = "nompi_*" }
 # Required transitively by GeoModelCore's CMake config
 # (find_dependency(Eigen3)); declared explicitly because conda-forge
 # geomodel-core does not list it as a runtime dep (as in aegir).
