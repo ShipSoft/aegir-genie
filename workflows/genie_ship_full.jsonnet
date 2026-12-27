@@ -26,6 +26,20 @@ local geometry = std.extVar('geometry');
 {
   stage: lib.stage,
   driver: lib.driver(200),
+  // aegir's field and geometry, which phlex builds once, before any module
+  // loads (resources since aegir 0.7).
+  resources: {
+    field: lib.null_field,
+    geometry: lib.geomodel_geometry {
+      db_file: geometry,  // the same db genie analyzes
+      // Logical-volume names in ShipSoft/geometry. aegir knows no detector
+      // id for these patterns, so each entry names its detector.
+      sensitive_volumes: [
+        { pattern: '/SHiP/decay_volume/sbt/sensors', detector: 'SurroundTagger' },
+        { pattern: '/SHiP/timing_detector/bar', detector: 'TimingDetector' },
+      ],
+    },
+  },
   sources: {
     genie: {
       cpp: 'genie_source',
@@ -44,16 +58,6 @@ local geometry = std.extVar('geometry');
       // run itself samples a different subsequence — use cache-loading runs
       // for comparisons).
       max_path_lengths_file: S + '/maxpl_ship.xml',
-    },
-    field: lib.null_field,
-    geometry: lib.geomodel_geometry {
-      db_file: geometry,  // the same db genie analyzes
-      // Logical-volume names in ShipSoft/geometry. aegir knows no detector
-      // id for these patterns, so each entry names its detector.
-      sensitive_volumes: [
-        { pattern: '/SHiP/decay_volume/sbt/sensors', detector: 'SurroundTagger' },
-        { pattern: '/SHiP/timing_detector/bar', detector: 'TimingDetector' },
-      ],
     },
   },
   modules: {
