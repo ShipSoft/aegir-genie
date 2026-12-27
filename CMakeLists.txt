@@ -278,3 +278,9 @@ add_test(
 )
 add_test(NAME geom_analyzer COMMAND geom_analyzer_test)
 add_test(NAME spline_tune COMMAND spline_tune_test)
+# Every workflow renders against the installed aegir's workflow library, with
+# aegir's field and geometry under `resources`. No test runs the workflows.
+add_test(
+    NAME render_workflows
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/render_workflows.sh
+)
