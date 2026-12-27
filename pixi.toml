@@ -17,8 +17,10 @@ requires-pixi = ">=0.68"
 # shipdatamodel and geometry-service-g4 are in [feature.released] below.
 phlex = ">=0.4.1"
 # aegir/mc_particle_source.hpp, installed by aegir since 0.4 and declared in
-# SHiP::aegir since 0.5. >=0.6: provide_mc_particles.
-aegir = ">=0.6"
+# SHiP::aegir since 0.5. >=0.6: provide_mc_particles. 0.7 moved to geometry
+# service 0.7; an older aegir would load a second copy of the library. 0.7.1:
+# 0.7.0's installed CMake config asks for the wrong data-model.
+aegir = ">=0.7.1,<0.8"
 root = ">=6.40"
 # phlex/shipdatamodel are C++23 — pull the matching ROOT build variant.
 root_cxx_standard = "==23"
@@ -77,8 +79,9 @@ clang-tools = ">=20"
 # [dependencies]: with a channel spec in scope, the solver can pick the
 # released binary over the path spec in [feature.dev] (aegir#90).
 [feature.released.dependencies]
-# >=0.6: snake_case field names (pdg_code, mother_id).
-shipdatamodel = ">=0.6"
+# >=0.6: snake_case field names (pdg_code, mother_id). 0.7: what aegir 0.7
+# builds against.
+shipdatamodel = ">=0.7,<0.8"
 # Geometry service, Geant4 component (brings geometry-service-core).
 # SHiP::geometry_thread(), sharedFromFile and Geant4Geometry::of are shared
 # with aegir's geant4_module. Keep in lockstep with aegir's pin: both plugins
