@@ -2,6 +2,60 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.0] - 2026-12-29
+
+### Features
+
+- *(genie_source)* Draw and log a random seed when none is configured
+
+### Bug fixes
+
+- Keep linked libraries on macOS without --no-as-needed
+- *(pixi)* Diff clang-tidy-diff against the merge base
+- *(workflows)* Name the SBT and timing detector volumes in genie_ship_full
+- Let clang-tidy and gcovr count the CPUs
+
+### Refactor
+
+- Register genie_source as an explicit provider
+- Apply clang-tidy's mechanical fixes
+- *(workflows)* Build the workflows from aegir's workflow library
+- [**breaking**] Load aegir's field and geometry as phlex resources
+
+### Documentation
+
+- Link documentation site from README
+- Give jsonnet aegir's workflow path for the full chain
+
+### Styling
+
+- *(scripts)* Satisfy ruff 0.17.7 in compare_genie_samples.py
+
+### Testing
+
+- Render every workflow against the installed aegir
+- Find every external variable and misplaced provider
+
+### Miscellaneous
+
+- Build and test on linux-aarch64
+- Open automated PRs as ship's mate
+- Fail pull requests on new clang-tidy findings
+- Update pixi lock file
+- Sync shared configs
+- Move pixi lock updates to Renovate
+- Check the aggregator jobs with check-jobs
+
+### Build
+
+- Relock libjsonnet from conda-forge
+- Require LLVM 20 for the clang-tidy-diff task
+- Lock ROOT 6.42
+- Relock shipgeometryservice with its Geant4 dependencies
+- Keep co-developed SHiP packages out of the dev environment
+- Move to geometry service 0.7
+- Require aegir 0.7.1 and data-model 0.7, and relock
+- Keep hdf5 on its serial build
 ## [0.4.0] - 2026-10-20
 
 ### Bug fixes
