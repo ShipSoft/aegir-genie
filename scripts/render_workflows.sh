@@ -18,29 +18,46 @@ count=0
 
 for workflow in "$workflows"/*.jsonnet; do
   name=$(basename "$workflow")
+  count=$((count + 1))
+  # The names of its external variables, in either quote style and with any
+  # whitespace jsonnet allows around them.
+  if ! vars=$(python3 -I -c '
+import re, sys
+text = open(sys.argv[1]).read()
+found = re.findall(r"std\.extVar\(\s*([\x27\"])(.*?)\1\s*\)", text)
+print("\n".join(sorted({name for _, name in found})))
+' "$workflow"); then
+    echo "FAIL: $name: could not read its external variables"
+    failed=1
+    continue
+  fi
   args=()
   while read -r var; do
-    args+=(--ext-str "$var=1")
-  done < <(grep -o "std\.extVar('[^']*')" "$workflow" | sed "s/.*'\(.*\)'.*/\1/" | sort -u)
-  count=$((count + 1))
+    [ -n "$var" ] && args+=(--ext-str "$var=1")
+  done <<<"$vars"
   if ! rendered=$(jsonnet -J "$library" "${args[@]}" "$workflow"); then
     echo "FAIL: $name does not render"
     failed=1
     continue
   fi
-  # Each block of a top-level table that names one of aegir's field or
-  # geometry providers must be in `resources`.
+  # Every block, at any depth, that names one of aegir's field or geometry
+  # providers must sit directly in `resources`.
   if ! misplaced=$(python3 -I -c '
 import json, re, sys
-config = json.load(sys.stdin)
 provider = re.compile(r"^(field|geometry)_[a-z_]+_provider$")
-for table, blocks in config.items():
-    if table == "resources" or not isinstance(blocks, dict):
-        continue
-    for key, block in blocks.items():
-        cpp = str(block.get("cpp", "")) if isinstance(block, dict) else ""
-        if provider.match(cpp):
-            print(f"{table}.{key} ({cpp})")
+def walk(node, path):
+    if isinstance(node, dict):
+        cpp = node.get("cpp")
+        if (isinstance(cpp, str) and provider.match(cpp)
+                and not (len(path) == 2 and path[0] == "resources")):
+            where = ".".join(path) or "the top level"
+            print(f"{where} ({cpp})")
+        for key, value in node.items():
+            walk(value, path + [str(key)])
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            walk(value, path + [str(index)])
+walk(json.load(sys.stdin), [])
 ' <<<"$rendered"); then
     echo "FAIL: $name: could not check where its blocks are"
     failed=1
